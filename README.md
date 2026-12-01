@@ -8,16 +8,19 @@
 **Professor:** Jair Alencar  
 **Tutora:** Mônica Paz  
 **Estudante:** Antonio Alex Dayson Tomaz  
-**Entrega:** Semana 01 (`tag: semana-01`)  
+**Entrega:** Semana 02 (`tag: semana-02`)  
 
 
 ---
 
 ## 1. Objetivo do Projeto
 
-Desenvolver uma API REST para auxiliar uma equipe de Tecnologia da Informação (TI) a registrar solicitações e acompanhar o atendimento de chamados de suporte.
+Desenvolver uma API REST para auxiliar uma equipe de Tecnologia da Informação (TI) a registrar solicitações e acompanhar o atendimento de chamados de suporte, acompanhando o desenvolvimento incremental das videoaulas da disciplina.
 
-Nesta **primeira etapa (Semana 01)**, o objetivo é estruturar a base inicial da aplicação em Python utilizando o framework **Flask** e o gerenciador de pacotes **uv**, reproduzindo o desenvolvimento apresentado na videoaula *"Criando a primeira API com Flask"*. Esta versão inicial implementa a comunicação básica cliente-servidor via HTTP/JSON por meio da rota raiz (`GET /`), sem persistência em banco de dados ou cadastro de chamados neste momento.
+### Evolução das Entregas
+
+- **Semana 01 (`tag: semana-01`):** Estruturação da base inicial da aplicação em Python utilizando o framework **Flask** e o gerenciador de pacotes **uv**, reproduzindo a videoaula *"Criando a primeira API com Flask"* e implementando a comunicação cliente-servidor via HTTP/JSON na rota raiz (`GET /`), sem persistência em banco de dados ou cadastro de chamados.
+- **Semana 02 (`tag: semana-02`):** Evolução da aplicação para implementar o **cadastro** (`POST /chamados`), a **listagem** (`GET /chamados`) e a **consulta por identificador** (`GET /chamados/{id}`) de chamados, mantendo os dados em memória (listas e dicionários Python) sem utilização de banco de dados nesta etapa.
 
 ---
 
@@ -30,8 +33,8 @@ Nesta **primeira etapa (Semana 01)**, o objetivo é estruturar a base inicial da
 ├── .gitignore          # Ficheiros e diretórios ignorados pelo Git (.venv/, __pycache__/, etc.)
 ├── .python-version     # Versão do Python utilizada no projeto
 ├── LICENSE             # Licença do repositório
-├── README.md           # Documentação institucional e instruções de execução
-├── app.py              # Código-fonte da aplicação Flask e definição da rota inicial
+├── README.md           # Documentação institucional, endpoints e instruções de execução
+├── app.py              # Código-fonte da aplicação Flask, armazenamento em memória e rotas
 ├── pyproject.toml      # Metadados do projeto e declaração de dependências
 └── uv.lock             # Ficheiro de bloqueio com as versões exatas das dependências
 ```
@@ -73,22 +76,116 @@ Após iniciar, a aplicação ficará disponível em `http://localhost:5000`.
 
 ---
 
-## 5. Como Acessar a Rota Inicial e Resposta Esperada
+## 5. Endpoints Disponíveis
 
-Com a aplicação em execução, realize uma requisição **GET** para a rota raiz (`/`):
+Todas as respostas da API são enviadas no formato **JSON** com cabeçalho `Content-Type: application/json`.
 
-* **Pelo navegador:** acesse `http://localhost:5000/` (ou a URL pública encaminhada pela porta `5000` no Codespaces).
-* **Pelo terminal (usando `curl`):**
+| Método | Rota | Descrição | Status HTTP |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | Rota inicial para verificar se a API está em funcionamento. | `200 OK` |
+| `POST` | `/chamados` | Cadastra um novo chamado em memória com `id` inteiro único e `status` inicial `"aberto"`. | `201 Created` |
+| `GET` | `/chamados` | Retorna a lista de todos os chamados cadastrados (ou `[]` quando vazia). | `200 OK` |
+| `GET` | `/chamados/{id}` | Consulta um chamado específico pelo seu identificador numérico. | `200 OK` / `404 Not Found` |
+
+---
+
+## 6. Exemplos de Uso
+
+### 6.1. Verificar Rota Inicial (`GET /`)
+
+- **Pelo navegador:** acesse `http://localhost:5000/` (ou a URL pública encaminhada pela porta `5000` no Codespaces).
+- **Pelo terminal (usando `curl`):**
   ```bash
   curl -i http://localhost:5000/
   ```
 
-### Resposta Esperada
-* **Código de Status HTTP:** `200 OK`
-* **Cabeçalho:** `Content-Type: application/json`
-* **Corpo da Resposta (JSON):**
-  ```json
+**Resposta Esperada (`200 OK`):**
+```json
+{
+  "mensagem": "API de chamados em funcionamento"
+}
+```
+
+### 6.2. Cadastrar um Chamado (`POST /chamados`)
+
+**Requisição via `curl`:**
+```bash
+curl -i -X POST http://localhost:5000/chamados \
+  -H "Content-Type: application/json" \
+  -d '{
+    "titulo": "Impressora sem conexão",
+    "descricao": "A impressora do laboratório não aparece na rede.",
+    "solicitante": "Ana",
+    "prioridade": "media"
+  }'
+```
+
+**Corpo da Requisição (JSON):**
+```json
+{
+  "titulo": "Impressora sem conexão",
+  "descricao": "A impressora do laboratório não aparece na rede.",
+  "solicitante": "Ana",
+  "prioridade": "media"
+}
+```
+
+**Resposta Esperada (`201 Created`):**
+```json
+{
+  "id": 1,
+  "titulo": "Impressora sem conexão",
+  "descricao": "A impressora do laboratório não aparece na rede.",
+  "solicitante": "Ana",
+  "prioridade": "media",
+  "status": "aberto"
+}
+```
+
+### 6.3. Listar os Chamados (`GET /chamados`)
+
+**Requisição via `curl`:**
+```bash
+curl -i http://localhost:5000/chamados
+```
+
+**Resposta Esperada (`200 OK`):**
+```json
+[
   {
-    "mensagem": "API de chamados em funcionamento"
+    "id": 1,
+    "titulo": "Impressora sem conexão",
+    "descricao": "A impressora do laboratório não aparece na rede.",
+    "solicitante": "Ana",
+    "prioridade": "media",
+    "status": "aberto"
   }
-  ```
+]
+```
+*(Caso nenhum chamado tenha sido cadastrado, retorna `[]`.)*
+
+### 6.4. Consultar Chamado por Identificador (`GET /chamados/{id}`)
+
+**Requisição via `curl`:**
+```bash
+curl -i http://localhost:5000/chamados/1
+```
+
+**Resposta Esperada quando encontrado (`200 OK`):**
+```json
+{
+  "id": 1,
+  "titulo": "Impressora sem conexão",
+  "descricao": "A impressora do laboratório não aparece na rede.",
+  "solicitante": "Ana",
+  "prioridade": "media",
+  "status": "aberto"
+}
+```
+
+**Resposta Esperada quando não encontrado (`404 Not Found`):**
+```json
+{
+  "mensagem": "Chamado não encontrado"
+}
+```
