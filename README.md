@@ -20,7 +20,7 @@ Desenvolver uma API REST para auxiliar uma equipe de Tecnologia da Informação 
 
 - **Semana 01 (`tag: semana-01`):** Estruturação da base inicial da aplicação em Python utilizando o framework **Flask** e o gerenciador de pacotes **uv**, reproduzindo a videoaula *"Criando a primeira API com Flask"* e implementando a comunicação cliente-servidor via HTTP/JSON na rota raiz (`GET /`), sem persistência em banco de dados ou cadastro de chamados.
 - **Semana 02 (`tag: semana-02`):** Evolução da aplicação para implementar o **cadastro** (`POST /chamados`), a **listagem** (`GET /chamados`) e a **consulta por identificador** (`GET /chamados/{id}`) de chamados, mantendo os dados em memória (listas e dicionários Python) sem utilização de banco de dados nesta etapa.
-- **Etapa Atual (CRUD Completo e Documentação com Flasgger):** Conclusão do CRUD em memória com a implementação da **atualização** (`PUT /chamados/{id}`) e da **exclusão** (`DELETE /chamados/{id}`), documentação interativa de todas as operações com **Flasgger (Swagger 2.0)** em `/apidocs/` e `/apispec_1.json`, e execução/registro dos testes manuais pela Swagger UI em `TESTES.md`.
+- **Semana 03 - Etapa Atual (CRUD Completo e Documentação com Flasgger):** Conclusão do CRUD em memória com a implementação da **atualização** (`PUT /chamados/{id}`) e da **exclusão** (`DELETE /chamados/{id}`), documentação interativa de todas as operações com **Flasgger (Swagger 2.0)** em `/apidocs/` e `/apispec_1.json`, e execução/registro dos testes manuais pela Swagger UI em `TESTES.md`.
 
 ---
 
@@ -29,15 +29,17 @@ Desenvolver uma API REST para auxiliar uma equipe de Tecnologia da Informação 
 ```text
 ├── src/
 │   └── chamados_ads/
-│       └── __init__.py # Módulo inicial gerado automaticamente pelo uv
-├── .gitignore          # Ficheiros e diretórios ignorados pelo Git (.venv/, __pycache__/, etc.)
-├── .python-version     # Versão do Python utilizada no projeto
-├── LICENSE             # Licença do repositório
-├── README.md           # Documentação institucional, endpoints e instruções de execução
-├── TESTES.md           # Registro dos resultados dos testes manuais executados pela Swagger UI
-├── app.py              # Código-fonte da aplicação Flask, CRUD em memória e documentação Flasgger
-├── pyproject.toml      # Metadados do projeto e declaração de dependências (Flask e Flasgger)
-└── uv.lock             # Ficheiro de bloqueio com as versões exatas das dependências
+│       └── __init__.py    # Módulo inicial gerado automaticamente pelo uv
+├── .gitignore             # Ficheiros e diretórios ignorados pelo Git (.venv/, __pycache__/, etc.)
+├── .markdownlintignore    # Arquivos ignorados pelo linter Markdown (ex.: LICENSE)
+├── .python-version        # Versão do Python utilizada no projeto
+├── LICENSE                # Licença do repositório
+├── README.md              # Documentação institucional, endpoints e instruções de execução
+├── TESTES.md              # Registro dos resultados dos testes manuais executados pela Swagger UI
+├── app.py                 # Código-fonte da aplicação Flask, CRUD em memória e documentação Flasgger
+├── pyproject.toml         # Metadados do projeto e declaração de dependências (Flask e Flasgger)
+├── requirements.txt       # Lista de dependências exportada do uv.lock para instalação com pip/uv
+└── uv.lock                # Ficheiro de bloqueio com as versões exatas das dependências
 ```
 
 ---
