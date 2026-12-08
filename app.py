@@ -29,7 +29,7 @@ def inicio():
     """Rota inicial da aplicação"""
     return {
         "mensagem": "API de chamados em funcionamento"
-    }
+    }, 200
 
 @app.post("/chamados")
 def create_chamado():
@@ -65,21 +65,25 @@ def create_chamado():
     global chamados
     global proximo_id
 
-    chamado = request.get_json()
+    dados = request.get_json()
 
-    # Adiciona id ao chamado
-    chamado["id"] = proximo_id
+    # Cria o chamado com ID único e status inicial "aberto"
+    chamado = {
+        "id": proximo_id,
+        "titulo": dados.get("titulo"),
+        "descricao": dados.get("descricao"),
+        "solicitante": dados.get("solicitante"),
+        "prioridade": dados.get("prioridade"),
+        "status": "aberto",
+    }
 
-    # Adiciona status ao chamado
-    chamado["status"] = "aberto"
-
-    # Adicona o novo chamado à nossa lista de chamados
+    # Adiciona o novo chamado à lista de chamados
     chamados.append(chamado)
 
-    #Incrementa o próximo id
+    # Incrementa o próximo ID
     proximo_id += 1
 
-    # Retorna o próprio chamado criado com status HTTP 201
+    # Retorna o chamado criado com status HTTP 201
     return chamado, 201
 
 
@@ -97,40 +101,37 @@ def read_chamado_by_id(chamado_id):
 
     return {"mensagem": "Chamado não encontrado"}, 404
 
-@app.put("/chamados/<int:chamado_id>")
-def update_chamdo_by_id(chamado_id):
 
-    ## 1 - Localizar o chamdo que o cliente/usuário quer editar
-    for indice, chamado in enumerate(chamados):
+@app.put("/chamados/<int:chamado_id>")
+def update_chamado_by_id(chamado_id):
+    # 1 - Localizar o chamado que o cliente/usuário quer editar
+    for chamado in chamados:
         if chamado["id"] == chamado_id:
-            ## 2 - Obter os dados do cliente
+            # 2 - Obter os dados enviados pelo cliente
             dados = request.get_json()
 
-            ## 3 - Atualizar as informações
-            dados["id"] = chamado_id
-            chamados[indice] = dados
+            # 3 - Atualizar apenas os campos editáveis, preservando o ID
+            chamado["titulo"] = dados.get("titulo", chamado["titulo"])
+            chamado["descricao"] = dados.get("descricao", chamado["descricao"])
+            chamado["solicitante"] = dados.get("solicitante", chamado["solicitante"])
+            chamado["status"] = dados.get("status", chamado["status"])
+            chamado["prioridade"] = dados.get("prioridade", chamado["prioridade"])
 
-            ## 4 - Retornar o resultado para o cliente
-            return {
-                "message":"Chamado editado",
-                "chamdo": dados
-            }, 200
+            # 4 - Retornar o chamado atualizado com status HTTP 200
+            return chamado, 200
 
     return {"mensagem": "Chamado não encontrado"}, 404
 
-    
-@app.delete("/chamados/<int:chamado_id>")
-def delete_chamdo_by_id(chamado_id):
-    ## 1 - Localizar o chamdo que o cliente/usuário quer excluir
-        for indice, chamado in enumerate(chamados):
-            if chamado["id"] == chamado_id:
-                # 2 - Excluir chamados da lista
-                chamados.pop(indice)
 
-                # 3 - Retornar o resultado para o cliente
-                return {
-                    "message":"Chamdo removido com sucesso!"
-                }, 200
-    
-        return {"mensagem": "Chamado não encontrado"}, 404
-    
+@app.delete("/chamados/<int:chamado_id>")
+def delete_chamado_by_id(chamado_id):
+    # 1 - Localizar o chamado que o cliente/usuário quer excluir
+    for indice, chamado in enumerate(chamados):
+        if chamado["id"] == chamado_id:
+            # 2 - Excluir o chamado da lista
+            chamados.pop(indice)
+
+            # 3 - Retornar status HTTP 204 sem corpo
+            return "", 204
+
+    return {"mensagem": "Chamado não encontrado"}, 404
