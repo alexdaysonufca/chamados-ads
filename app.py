@@ -27,11 +27,16 @@ def create_chamado():
 
     chamado = request.get_json()
 
-    # Adiciona id e status inicial exigidos pelo requisito
+    # Adiciona id ao chamado
     chamado["id"] = proximo_id
+
+    # Adiciona status ao chamado
     chamado["status"] = "aberto"
 
+    # Adicona o novo chamado à nossa lista de chamados
     chamados.append(chamado)
+
+    #Incrementa o próximo id
     proximo_id += 1
 
     # Retorna o próprio chamado criado com status HTTP 201
@@ -50,5 +55,25 @@ def get_chamado_by_id(chamado_id):
         if chamado["id"] == chamado_id:
             return chamado, 200
 
-    # Chave exata exigida pelo requisito ("mensagem")
+    return {"mensagem": "Chamado não encontrado"}, 404
+
+@app.put("/chamados/<int:chamado_id>")
+def update_chamdo_by_id(chamado_id):
+
+    ## 1 - Localizar o chamdo que o cliente/usuário quer editar
+    for indice, chamado in enumerate(chamados):
+        if chamado["id"] == chamado_id:
+            ## 2 - Obter os dados do cliente
+            dados = request.get_json()
+
+            ## 3 - Atualizar as informações
+            dados["id"] = chamado_id
+            chamados[indice] = dados
+
+            ## 4 - Retornar o resultado para o cliente
+            return {
+                "message":"Chamado editado",
+                "chamdo": dados
+            }, 200
+
     return {"mensagem": "Chamado não encontrado"}, 404
