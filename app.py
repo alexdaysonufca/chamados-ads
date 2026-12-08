@@ -1,6 +1,18 @@
 from flask import Flask, request
+from flasgger import Swagger
 
+# criando a aplicação flask, ou seja, nossa API
 app = Flask(__name__)
+
+# criar a interface da documentação da nossa API
+swagger = Swagger(app, template={
+    "swagger": "2.0",
+    "info": {
+        "title": "API de chamados",
+        "version": "0.1",
+        "description": "Projeto da disciplina ADS0021"
+    }
+})
 
 """
 Variáveis para salvar os dados do chamado - TEMPORÁRIO
@@ -21,7 +33,35 @@ def inicio():
 
 @app.post("/chamados")
 def create_chamado():
-    """Salva o chamado"""
+    """Cadastrar Chamado
+    Esta rota cadastra os chamados na API
+    ---
+    parameters:
+      - name: dados
+        in: body
+        required: true
+        schema:
+            type: object
+            required: [titulo, descricao, solicitante, prioridade]
+            properties:
+                titulo:
+                    type: string
+                    example: Impressora sem conexão
+                descricao:
+                    type: string
+                    example: A impressora não aparece na rede.
+                solicitante:
+                    type: string
+                    example: Ana
+                prioridade:
+                    type: string
+                    example: media
+    responses:
+      200:
+        description: Chamado criado
+    """
+
+    # Declara as variáveis globais
     global chamados
     global proximo_id
 
@@ -44,12 +84,12 @@ def create_chamado():
 
 
 @app.get("/chamados")
-def get_chamados():
+def read_chamados():
     return chamados, 200
 
 
 @app.get("/chamados/<int:chamado_id>")
-def get_chamado_by_id(chamado_id):
+def read_chamado_by_id(chamado_id):
     """Retorna o chamado que tem id == chamado_id"""
     for chamado in chamados:
         if chamado["id"] == chamado_id:
@@ -77,3 +117,20 @@ def update_chamdo_by_id(chamado_id):
             }, 200
 
     return {"mensagem": "Chamado não encontrado"}, 404
+
+    
+@app.delete("/chamados/<int:chamado_id>")
+def delete_chamdo_by_id(chamado_id):
+    ## 1 - Localizar o chamdo que o cliente/usuário quer excluir
+        for indice, chamado in enumerate(chamados):
+            if chamado["id"] == chamado_id:
+                # 2 - Excluir chamados da lista
+                chamados.pop(indice)
+
+                # 3 - Retornar o resultado para o cliente
+                return {
+                    "message":"Chamdo removido com sucesso!"
+                }, 200
+    
+        return {"mensagem": "Chamado não encontrado"}, 404
+    
